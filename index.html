@@ -102,7 +102,7 @@ function render(){
  $("level").textContent=`Clue ${state.level} · ${4-state.level} ${4-state.level===1?"point":"points"}`;
  $("clue").textContent=q.clues[state.level-1];
  $("reveal").classList.toggle("hidden",state.level>=3 || state.answered);
- $("answerArea").classList.toggle("hidden",!state.answered);
+ $("answerArea").classList.remove("hidden");
  $("answer").value="";
  $("feedback").innerHTML="";
  if(state.answered){$("answerArea").classList.remove("hidden");$("answer").disabled=true;$("submit").disabled=true}
