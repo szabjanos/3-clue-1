@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;padding:18px;min-height:100vh}
 main{max-width:620px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 18px}
-h1{font-size:1.45rem;margin:0} .pill{background:#e5eaf5;padding:7px 11px;border-radius:20px;font-size:.85rem}
+h1{font-size:1.45rem;margin:0}.pill{background:#e5eaf5;padding:7px 11px;border-radius:20px;font-size:.85rem}
 .card{background:white;border:1px solid #e1e6ef;border-radius:18px;padding:20px;box-shadow:0 5px 20px #1b2b4a0b}
 label{display:block;font-weight:650;margin:14px 0 6px}
 input{width:100%;font:inherit;padding:13px;border:1px solid #bac5d5;border-radius:10px}
@@ -25,7 +26,11 @@ button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#2457c5;color
 </head>
 <body>
 <main>
-<header><h1>Three-Clue Quiz</h1><span class="pill" id="counter">Ready</span></header>
+<header>
+<h1 id="quizTitle">Three-Clue Quiz</h1>
+<span class="pill" id="counter">Ready</span>
+</header>
+
 <section class="card" id="welcome">
 <p>Enter your name to start. Use the clues in order: difficult, easier, then easy. Once you reveal a clue, you cannot return to an earlier stage.</p>
 <label for="student">Your name</label>
@@ -33,10 +38,11 @@ button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#2457c5;color
 <button class="primary" id="start">Start quiz</button>
 <p class="small">Your progress is saved on this device if you refresh the page.</p>
 </section>
+
 <section class="card hidden" id="quiz">
 <div class="meta" id="qnumber"></div>
 <div class="progress"><div class="bar" id="bar"></div></div>
-<div class="pill" id="level">Clue 1 · 3 points</div>
+<div class="pill" id="level"></div>
 <div class="clue" id="clue"></div>
 <button class="secondary" id="reveal">I need an easier clue</button>
 <div id="answerArea" class="hidden">
@@ -46,106 +52,371 @@ button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#2457c5;color
 </div>
 <div id="feedback"></div>
 </section>
+
 <section class="card hidden" id="finished">
 <h2>Quiz completed!</h2>
 <p id="finalScore" class="score"></p>
 <p>Your answers have been sent. Thank you!</p>
 <button class="secondary" id="restart">Start a new attempt</button>
 </section>
+
 <p class="small" style="text-align:center;margin-top:18px">Please use your own name and do not refresh during a question unless necessary.</p>
 </main>
-<script>
-/*
-  IMPORTANT: Paste your deployed Google Apps Script web-app URL below.
-  Until then, the quiz works locally but cannot send data to Google Sheets.
-*/
-const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzG7j8mavU20NcPOl1bCFCCwyBbE67ptjcqdFyHhk9mZu7A5btN0ipgNq63xa3JR_Vl/exec";
 
-const QUESTIONS = [
- {id:"Q1",answer:"Eiffel Tower",accepted:["eiffel tower","the eiffel tower"],clues:[
-  "It was created for a major international event in the 19th century and was not originally intended to remain permanently.",
-  "It is one of the most recognisable landmarks in the capital of France.",
-  "It is a tall, famous iron tower in Paris. Many tourists go up it to see the city."
- ]},
- {id:"Q2",answer:"Penguin",accepted:["penguin","a penguin"],clues:[
-  "This bird has wings, but its body is adapted more for moving through water than for flying in the air.",
-  "It lives mainly in the Southern Hemisphere and is an excellent swimmer.",
-  "It is a black-and-white bird that walks in an upright way and cannot fly."
- ]},
- {id:"Q3",answer:"Toothbrush",accepted:["toothbrush","a toothbrush","tooth brush"],clues:[
-  "It is a small everyday tool whose usefulness depends on the condition and arrangement of many tiny bristles.",
-  "People usually use it with toothpaste as part of their morning and evening routine.",
-  "You use it to clean your teeth."
- ]}
-];
+<script>
+const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx_nNQgQrxPf9Sj_URANBlLOk6YxT6SHNFNyoK0cCZgxSzT7ISOMcttIpvIMKDFZeTr/exec";
+
+/*
+  ADD NEW QUIZZES BELOW.
+
+  Each quiz needs:
+  id, name, and questions.
+
+  Each question needs:
+  id, answer, accepted, and three clues.
+
+  The first clue is the most difficult.
+  The third clue is the easiest.
+*/
+
+const QUIZZES = {
+
+  demo: {
+    id: "demo",
+    name: "Original Quiz",
+    questions: [
+      {
+        id:"Q1",
+        answer:"Eiffel Tower",
+        accepted:["eiffel tower","the eiffel tower"],
+        clues:[
+          "It was created for a major international event in the 19th century and was not originally intended to remain permanently.",
+          "It is one of the most recognisable landmarks in the capital of France.",
+          "It is a tall, famous iron tower in Paris. Many tourists go up it to see the city."
+        ]
+      },
+      {
+        id:"Q2",
+        answer:"Penguin",
+        accepted:["penguin","a penguin"],
+        clues:[
+          "This bird has wings, but its body is adapted more for moving through water than for flying in the air.",
+          "It lives mainly in the Southern Hemisphere and is an excellent swimmer.",
+          "It is a black-and-white bird that walks in an upright way and cannot fly."
+        ]
+      },
+      {
+        id:"Q3",
+        answer:"Toothbrush",
+        accepted:["toothbrush","a toothbrush","tooth brush"],
+        clues:[
+          "It is a small everyday tool whose usefulness depends on the condition and arrangement of many tiny bristles.",
+          "People usually use it with toothpaste as part of their morning and evening routine.",
+          "You use it to clean your teeth."
+        ]
+      }
+    ]
+  },
+
+  animals: {
+    id: "animals",
+    name: "Animals Quiz",
+    questions: [
+      {
+        id:"A1",
+        answer:"Elephant",
+        accepted:["elephant","an elephant"],
+        clues:[
+          "This large mammal has a highly developed sense of smell and uses its nose for many different tasks.",
+          "It lives in Africa and Asia and has very large ears.",
+          "It is a huge grey animal with a long trunk."
+        ]
+      },
+      {
+        id:"A2",
+        answer:"Dolphin",
+        accepted:["dolphin","a dolphin"],
+        clues:[
+          "This intelligent marine mammal uses sounds to communicate and find objects underwater.",
+          "It lives in the sea and often swims in groups.",
+          "It is a friendly-looking sea animal that jumps out of the water."
+        ]
+      },
+      {
+        id:"A3",
+        answer:"Camel",
+        accepted:["camel","a camel"],
+        clues:[
+          "This animal is adapted to survive in places where water and food can be difficult to find.",
+          "It is often used to carry people and goods across deserts.",
+          "It is a desert animal with one or two humps on its back."
+        ]
+      }
+    ]
+  },
+ food: {
+    id: "food",
+    name: "Food Quiz",
+    questions: [
+      {
+        id:"F1",
+        answer:"Pizza",
+        accepted:["pizza","a pizza"],
+        clues:[
+          "This popular dish has its origins in Italy.",
+          "It is usually round and has cheese and tomato sauce.",
+          "You can order it with mushrooms, ham or other toppings."
+        ]
+      },
+      {
+        id:"F2",
+        answer:"Carrot",
+        accepted:["carrot","a carrot"],
+        clues:[
+          "This root vegetable is rich in beta-carotene.",
+          "It is often orange and grows underground.",
+          "Rabbits are famous for eating it."
+        ]
+      },
+      {
+        id:"F3",
+        answer:"Honey",
+        accepted:["honey"],
+        clues:[
+          "This natural sweet substance is produced by insects.",
+          "Bees make it from flower nectar.",
+          "It is a sweet, sticky food that you can put in tea."
+        ]
+      }
+    ]
+  }
+
+};
+
+/* Select the quiz from the link, e.g. ?quiz=animals */
+
+const params = new URLSearchParams(window.location.search);
+const requestedQuiz = params.get("quiz") || "demo";
+const currentQuiz = QUIZZES[requestedQuiz];
+
+if (!currentQuiz) {
+  document.querySelector("main").innerHTML =
+    '<section class="card"><h2>Quiz not found</h2><p>Please check the quiz link.</p></section>';
+  throw new Error("Unknown quiz ID: " + requestedQuiz);
+}
+
+const QUESTIONS = currentQuiz.questions;
+document.title = currentQuiz.name + " - Three-Clue Quiz";
+document.getElementById("quizTitle").textContent = currentQuiz.name;
 
 const $ = id => document.getElementById(id);
 let state = null;
-const storageKey = "threeClueQuizState_v1";
-function newId(){return "s-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)}
-function save(){localStorage.setItem(storageKey,JSON.stringify(state))}
+
+/* Each quiz has its own saved progress. */
+const storageKey = "threeClueQuizState_v2_" + currentQuiz.id;
+
+function newId(){
+  return "s-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);
+}
+
+function save(){
+  localStorage.setItem(storageKey,JSON.stringify(state));
+}
+
 function sendEvent(event, extra={}) {
- const payload={sessionId:state.sessionId,student:state.student,event,questionId:QUESTIONS[state.q]?.id||"",clueLevel:state.level||0,answer:extra.answer||"",score:extra.score??"",questionNumber:state.q+1,userAgent:navigator.userAgent};
- if(SHEETS_WEB_APP_URL.startsWith("https://script.google.com/")) {
-   // no-cors is intentional: Apps Script receives the POST, but the browser cannot read its response.
-   fetch(SHEETS_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({payload:JSON.stringify(payload)})}).catch(()=>{});
- }
+  const payload={
+    sessionId:state.sessionId,
+    student:state.student,
+    event:event,
+    questionId:QUESTIONS[state.q]?.id||"",
+    clueLevel:state.level||0,
+    answer:extra.answer||"",
+    score:extra.score??"",
+    questionNumber:Math.min(state.q+1,QUESTIONS.length),
+    userAgent:navigator.userAgent,
+    quizId:currentQuiz.id,
+    quizName:currentQuiz.name
+  };
+
+  if(SHEETS_WEB_APP_URL.startsWith("https://script.google.com/")) {
+    fetch(SHEETS_WEB_APP_URL,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+      body:new URLSearchParams({payload:JSON.stringify(payload)})
+    }).catch(()=>{});
+  }
 }
-function show(id){["welcome","quiz","finished"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+
+function show(id){
+  ["welcome","quiz","finished"].forEach(x=>
+    $(x).classList.toggle("hidden",x!==id)
+  );
+}
+
 function render(){
- if(state.q>=QUESTIONS.length){finish();return}
- show("quiz");
- const q=QUESTIONS[state.q];
- $("counter").textContent=`Question ${state.q+1} / ${QUESTIONS.length}`;
- $("qnumber").textContent=`QUESTION ${state.q+1}`;
- $("bar").style.width=`${(state.q/QUESTIONS.length)*100}%`;
- $("level").textContent=`Clue ${state.level} · ${4-state.level} ${4-state.level===1?"point":"points"}`;
- $("clue").textContent=q.clues[state.level-1];
- $("reveal").classList.toggle("hidden",state.level>=3 || state.answered);
- $("answerArea").classList.remove("hidden");
- $("answer").value="";
- $("feedback").innerHTML="";
- if(state.answered){$("answerArea").classList.remove("hidden");$("answer").disabled=true;$("submit").disabled=true}
- else {$("answer").disabled=false;$("submit").disabled=false}
+  if(state.q>=QUESTIONS.length){
+    finish();
+    return;
+  }
+
+  show("quiz");
+  const q=QUESTIONS[state.q];
+
+  $("counter").textContent=`Question ${state.q+1} / ${QUESTIONS.length}`;
+  $("qnumber").textContent=`QUESTION ${state.q+1}`;
+  $("bar").style.width=`${(state.q/QUESTIONS.length)*100}%`;
+  $("level").textContent=`Clue ${state.level} · ${4-state.level} ${4-state.level===1?"point":"points"}`;
+  $("clue").textContent=q.clues[state.level-1];
+
+  $("reveal").classList.toggle("hidden",state.level>=3 || state.answered);
+  $("answerArea").classList.remove("hidden");
+  $("answer").value="";
+  $("feedback").innerHTML="";
+
+  if(state.answered){
+    $("answer").disabled=true;
+    $("submit").disabled=true;
+  } else {
+    $("answer").disabled=false;
+    $("submit").disabled=false;
+  }
 }
+
 function start(){
- const name=$("student").value.trim();
- if(!name){$("student").focus();return}
- state={sessionId:newId(),student:name,q:0,level:1,answered:false,score:0,results:[],startedAt:new Date().toISOString()};
- save();sendEvent("start");sendEvent("clue_opened");render();
+  const name=$("student").value.trim();
+  if(!name){
+    $("student").focus();
+    return;
+  }
+
+  state={
+    sessionId:newId(),
+    student:name,
+    quizId:currentQuiz.id,
+    q:0,
+    level:1,
+    answered:false,
+    score:0,
+    results:[],
+    startedAt:new Date().toISOString()
+  };
+
+  save();
+  sendEvent("start");
+  sendEvent("clue_opened");
+  render();
 }
+
 function reveal(){
- if(state.level>=3||state.answered)return;
- state.level++;save();sendEvent("clue_opened");render();
+  if(state.level>=3 || state.answered)return;
+  state.level++;
+  save();
+  sendEvent("clue_opened");
+  render();
 }
+
 function submit(){
- if(state.answered)return;
- const answer=$("answer").value.trim();
- if(!answer){$("answer").focus();return}
- const q=QUESTIONS[state.q];
- const correct=q.accepted.includes(answer.toLowerCase().replace(/\s+/g," "));
- const points=correct?(4-state.level):0;
- state.score+=points;
- state.answered=true;
- state.results.push({questionId:q.id,answer,correct,clueLevel:state.level,points});
- save();sendEvent("answer_submitted",{answer,score:points});
- $("answerArea").classList.remove("hidden");$("answer").disabled=true;$("submit").disabled=true;
- $("reveal").classList.add("hidden");
- $("feedback").innerHTML=`<div class="feedback ${correct?"good":"bad"}">${correct?`Correct! You earned ${points} point${points===1?"":"s"}.`:`Not quite. The answer was <strong>${q.answer}</strong>.`}</div><button class="primary" id="next">${state.q===QUESTIONS.length-1?"See results":"Next question"}</button>`;
- $("next").addEventListener("click",nextQuestion);
+  if(state.answered)return;
+
+  const answer=$("answer").value.trim();
+  if(!answer){
+    $("answer").focus();
+    return;
+  }
+
+  const q=QUESTIONS[state.q];
+  const normalised=answer.toLowerCase().replace(/\s+/g," ");
+  const correct=q.accepted.includes(normalised);
+  const points=correct?(4-state.level):0;
+
+  state.score+=points;
+  state.answered=true;
+  state.results.push({
+    questionId:q.id,
+    answer,
+    correct,
+    clueLevel:state.level,
+    points
+  });
+
+  save();
+  sendEvent("answer_submitted",{answer,score:points});
+
+  $("answerArea").classList.remove("hidden");
+  $("answer").disabled=true;
+  $("submit").disabled=true;
+  $("reveal").classList.add("hidden");
+
+  $("feedback").innerHTML=`
+    <div class="feedback ${correct?"good":"bad"}">
+      ${correct
+        ? `Correct! You earned ${points} point${points===1?"":"s"}.`
+        : `Not quite. The answer was <strong>${q.answer}</strong>.`}
+    </div>
+    <button class="primary" id="next">
+      ${state.q===QUESTIONS.length-1?"See results":"Next question"}
+    </button>
+  `;
+
+  $("next").addEventListener("click",nextQuestion);
 }
-function nextQuestion(){state.q++;state.level=1;state.answered=false;save();if(state.q<QUESTIONS.length)sendEvent("clue_opened");render()}
+
+function nextQuestion(){
+  state.q++;
+  state.level=1;
+  state.answered=false;
+  save();
+
+  if(state.q<QUESTIONS.length){
+    sendEvent("clue_opened");
+  }
+
+  render();
+}
+
 function finish(){
- show("finished");$("counter").textContent="Completed";$("finalScore").textContent=`${state.student}: ${state.score} / 9 points`;
- sendEvent("quiz_completed",{score:state.score});
+  show("finished");
+  $("counter").textContent="Completed";
+  $("finalScore").textContent=
+    `${state.student}: ${state.score} / ${QUESTIONS.length*3} points`;
+
+  if(!state.completionLogged){
+    state.completionLogged=true;
+    save();
+    sendEvent("quiz_completed",{score:state.score});
+  }
 }
+
 $("start").addEventListener("click",start);
 $("reveal").addEventListener("click",reveal);
 $("submit").addEventListener("click",submit);
-$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
-$("restart").addEventListener("click",()=>{localStorage.removeItem(storageKey);state=null;$("student").value="";show("welcome");$("counter").textContent="Ready"});
-// Resume an unfinished attempt on the same device without resetting the clue level.
-try {const saved=localStorage.getItem(storageKey);if(saved){state=JSON.parse(saved);if(state && state.student){$("student").value=state.student;if(state.q>=QUESTIONS.length)finish();else render()}}}catch(e){}
+$("answer").addEventListener("keydown",e=>{
+  if(e.key==="Enter")submit();
+});
+
+$("restart").addEventListener("click",()=>{
+  localStorage.removeItem(storageKey);
+  state=null;
+  $("student").value="";
+  show("welcome");
+  $("counter").textContent="Ready";
+});
+
+/* Resume an unfinished attempt for this quiz on the same device. */
+try {
+  const saved=localStorage.getItem(storageKey);
+  if(saved){
+    state=JSON.parse(saved);
+    if(state && state.student && state.quizId===currentQuiz.id){
+      $("student").value=state.student;
+      if(state.q>=QUESTIONS.length)finish();
+      else render();
+    }
+  }
+} catch(e) {
+  console.error("Could not restore quiz progress:",e);
+}
 </script>
 </body>
 </html>
